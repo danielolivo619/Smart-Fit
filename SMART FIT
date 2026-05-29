@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SmartFit - Generador de rutinas IA</title>
+  <style>
+    :root{
+      --green:#28a745;
+      --dark:#0b0f0f;
+      --text:#e9f7ef;
+      --muted:#b8e6d9;
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;padding:0;height:100%}
+    body{
+      font-family: Arial, Helvetica, sans-serif;
+      color:var(--text);
+      background: #0a0a0a;
+    }
+    header{
+      background: linear-gradient(135deg, #0b0f0f 0%, #1a2a1a 100%);
+      color:white;
+      padding: 20px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:16px;
+    }
+    .brand{
+      display:flex;align-items:center;gap:14px;
+    }
+    .logo{
+      width:44px;height:44px;border-radius:10px;
+      background: conic-gradient(from 180deg at 50% 50%, #1b9b5f, #0b0f0f 60%, #1b9b5f);
+      display:flex;align-items:center;justify-content:center;
+      font-weight:bold;
+      box-shadow:0 4px 12px rgba(0,0,0,.4);
+    }
+    .brand h1{margin:0;font-size:1.6rem}
+    .brand .slogan{font-size:.9rem;color:#c9f5e2}
+    .lang-switch{background:#111;border:1px solid #333;padding:6px 10px;border-radius:6px;color:#fff}
+    main{padding:20px;max-width:1100px;margin:0 auto}
+    h2{margin-top:20px}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+    .card{background:#0f1414;border:1px solid #1e1e1e;border-radius:12px;padding:16px}
+    label{display:block;margin:8px 0 6px}
+    input[type="number"], input[type="text"], select, textarea {
+      width:100%;padding:10px;border-radius:6px;border:1px solid #333;background:#0b1b0b;color:#eafff0;
+    }
+    textarea{min-height:80px;resize:vertical}
+    .section-title{display:flex;align-items:center;gap:8px}
+    .section-title h2{font-size:1.1rem;margin:0}
+    button{padding:10px 14px;border:none;border-radius:6px;background:var(--green);color:#041b0b;font-weight:bold;cursor:pointer}
+    button.secondary{background:#222;color:#d6f2d9;border:1px solid #333}
+    .panel{margin-top:8px}
+    .calendar{display:grid;grid-template-columns: repeat(7, 1fr);gap:6px}
+    .day{padding:8px;background:#111;border-radius:6px;text-align:center;cursor:pointer;border:1px solid #333}
+    .day.active{background:#2e7d32;border-color:#3ad27f}
+    .day:hover{background:#1a1a1a}
+    .weekdays{display:flex;gap:6px}
+    .weekdays .wk{flex:1;text-align:center;font-size:.8rem;color:#9bd6c1}
+    .list{list-style:none;padding:0;margin:0}
+    .list li{padding:6px 0;border-bottom:1px solid #222}
+    @media (max-width: 900px){
+      .grid{grid-template-columns:1fr}
+      header{flex-direction:column;align-items:flex-start;gap:10px}
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand" aria-label="SmartFit Brand">
+      <div class="logo" aria-label="SmartFit Logo">SF</div>
+      <div>
+        <h1 data-i18n="brand">SmartFit</h1>
+        <div class="slogan" data-i18n="slogan">Cada rutina creada para llevarte más lejos.</div>
+      </div>
+    </div>
+    <div>
+      <label for="lang" style="font-size:.9rem;margin-right:6px" aria-label="Idioma">Idioma</label>
+      <select id="lang" class="lang-switch" aria-label="Seleccionar idioma">
+        <option value="es" selected>Español</option>
+        <option value="en">English</option>
+      </select>
+    </div>
+  </header>
+
+  <main id="app">
+    <!-- Generador de rutinas -->
+    <section class="grid" aria-label="Generador de rutinas">
+      <div class="card" id="generator">
+        <div class="section-title">
+          <h2 data-i18n="generatorTitle">Generador de rutinas personalizadas</h2>
+        </div>
+
+        <div class="panel" style="display:flex;flex-wrap:wrap;gap:12px">
+          <div style="flex:1 1 260px;">
+            <label for="age" data-i18n="ageLabel">Edad</label>
+            <input id="age" type="number" placeholder="Edad" min="1" max="120" />
+          </div>
+          <div style="flex:1 1 260px;">
+            <label for="weight" data-i18n="weightLabel">Peso (kg)</label>
+            <input id="weight" type="number" placeholder="Peso" min="1" />
+          </div>
+          <div style="flex:1 1 260px;">
+            <label for="height" data-i18n="heightLabel">Altura (cm)</label>
+            <input id="height" type="number" placeholder="Altura" min="30" max="300" />
+          </div>
+          <div style="flex:1 1 260px;">
+            <label for="objective" data-i18n="objectiveLabel">Objetivo</label>
+            <select id="objective">
+              <option value="perder_peso" data-i18n="optLose">Pérdida de peso</option>
+              <option value="ganar_musculo" data-i18n="optGain">Ganar músculo</option>
+              <option value="definicion" data-i18n="optDefine">Definición</option>
+            </select>
+          </div>
+          <div style="flex:1 1 260px;">
+            <label for="experience" data-i18n="experienceLabel">Nivel de experiencia</label>
+            <select id="experience">
+              <option value="principiante" data-i18n="beginner">Principiante</option>
+              <option value="intermedio" data-i18n="intermediate">Intermedio</option>
+              <option value="avanzado" data-i18n="advanced">Avanzado</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="panel" style="margin-top:12px;">
+          <button id="btnGenerate" aria-label="Generar rutina" >🧠 Generar rutina</button>
+        </div>
+
+        <hr style="border:none;border-top:1px solid #333;margin:12px 0"/>
+
+        <div id="routineOutput" aria-live="polite" style="min-height:90px;">
+          <!-- La IA mostrará la rutina aquí -->
+        </div>
+      </div>
+
+      <!-- Calendario de calentamiento -->
+      <div class="card" id="calendarPanel" aria-label="Calendario de calentamiento">
+        <div class="section-title">
+          <h2 data-i18n="calendarTitle">Calendario de calentamiento</h2>
+        </div>
+        <div style="display:flex;gap:12px;align-items:stretch;flex-wrap:wrap">
+          <div style="flex:1 1 420px;">
+            <div class="weekdays" aria-label="Días de la semana">
+              <div class="wk">Dom</div><div class="wk">Lun</div><div class="wk">Mar</div>
+              <div class="wk">Mié</div><div class="wk">Jue</div><div class="wk">Vie</div><div class="wk">Sáb</div>
+            </div>
+            <div class="calendar" id="calendar">
+              <!-- días generados por JS -->
+            </div>
+          </div>
+
+          <div style="flex:1 1 320px" class="card" aria-label="Rutina de calentamiento diaria">
+            <h3 style="margin-top:0" data-i18n="warmupForDay">Rutina de calentamiento para el día</h3>
+            <p id="selectedDayLabel" style="margin:6px 0 12px 0;color:#c9f5e2">Selecciona un día del calendario</p>
+            <ul id="warmupList" class="list" aria-label="Rutinas de calentamiento sugeridas">
+              <li>Calentamiento general de 5 minutos</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Seguimiento de progreso -->
+    <section class="card" id="progress" aria-label="Seguimiento de progreso" style="margin-top:20px">
+      <div class="section-title">
+        <h2 data-i18n="progressTitle">Seguimiento de progreso</h2>
+      </div>
+
+      <div class="grid" style="margin-top:8px;">
+        <div class="card" aria-label="Registro de progreso">
+          <div class="panel" style="display:flex;flex-wrap:wrap;gap:12px">
+            <div style="flex:1 1 180px;">
+              <label for="regWeight" data-i18n="weightLabel">Peso corporal</label>
+              <input id="regWeight" type="number" placeholder="Peso (kg)" min="1" step="0.1" />
+            </div>
+            <div style="flex:1 1 180px;">
+              <label for="regMeasurements" data-i18n="measuresLabel">Medidas (Cintura, Cadera, Pecho)</label>
+              <input id="regMeasurements" type="text" placeholder="Cintura/Pecho/Cadera" />
+            </div>
+            <div style="flex:1 1 180px;">
+              <label for="regTime" data-i18n="trainingTimeLabel">Tiempo de entrenamiento (min)</label>
+              <input id="regTime" type="number" placeholder="Tiempo" min="1" />
+            </div>
+            <div style="flex:1 1 180px;">
+              <label for="regGoals" data-i18n="goalsLabel">Objetivos alcanzados</label>
+              <input id="regGoals" type="text" placeholder="Ej. 5km, 10 flexiones, etc." />
+            </div>
+          </div>
+          <div class="panel" style="margin-top:8px;">
+            <button id="btnSaveProgress" aria-label="Guardar progreso">💾 Guardar progreso</button>
+          </div>
+
+          <hr style="border:none;border-top:1px solid #333;margin:12px 0"/>
+
+          <ul id="progressList" class="list" aria-label="Historial de progreso">
+            <!-- entradas de progreso -->
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Hábitos alimenticios sugeridos -->
+    <section class="card" id="diet" aria-label="Hábitos alimenticios sugeridos" style="margin-top:20px">
+      <div class="section-title">
+        <h2 data-i18n="dietTitle">Hábitos alimenticios sugeridos</h2>
+      </div>
+      <p id="dietIntro" style="color:#c9f5e2;margin-top:4px">
+        Basado en tu objetivo, estas recomendaciones pueden ayudarte a alcanzar tus metas de manera sostenible.
+      </p>
+      <ul id="dietList" class="list" aria-label="Sugerencias de hábitos">
+        <!-- se llenará con JS según objetivo -->
+      </ul>
+    </section>
+  </main>
+
+  <footer style="text-align:center;padding:14px 10px;background:#000;border-top:1px solid #222;color:#9bd6c1">
+    © 2026 SmartFit. All rights reserved.
+  </footer>
+
+  <script>
+    // Soporte básico de internacionalización (ES/EN)
+    const translations = {
+      es: {
+        brand: "SmartFit",
+        slogan: "Cada rutina creada para llevarte más lejos.",
+        generatorTitle: "Generador de rutinas personalizadas",
+        calendarTitle: "Calendario de calentamiento",
+        warmupForDay: "Rutina de calentamiento para el día",
+        progressTitle: "Seguimiento de progreso",
+        dietTitle: "Hábitos alimenticios sugeridos",
+        weightLabel: "Peso corporal (kg)",
+        measuresLabel: "Medidas (Cintura, Pecho, Cadera)",
+        trainingTimeLabel: "Tiempo de entrenamiento (min)",
+        goalsLabel: "Objetivos alcanzados",
+        ageLabel: "Edad",
+        heightLabel: "Altura (cm)",
+        objectiveLabel: "Objetivo",
+        experienceLabel: "Nivel de experiencia",
+        beginner: "Principiante",
+        intermediate: "Intermedio",
+        advanced: "Avanzado",
+        optLose: "Pérdida de peso",
+        optGain: "Ganar músculo",
+        optDefine: "Definición",
+        begin: "Principiante",
+        generate: "Generar rutina",
+        temp: "",
+        dietTitle: "Hábitos alimenticios sugeridos",
+        dietIntro: "Basado en tu objetivo, estas recomendaciones pueden ayudarte a alcanzar tus metas de manera sostenible."
+      },
+      en: {
+        brand: "SmartFit",
+        slogan: "Each routine created to take you further.",
+        generatorTitle: "Personalized routine generator",
+        calendarTitle: "Warm-up calendar",
+        warmupForDay: "Warm-up routine for the day",
+        progressTitle: "Progress tracking",
+        dietTitle: "Suggested dietary habits",
+        weightLabel: "Body weight (kg)",
+        measuresLabel: "Measurements (Waist, Chest, Hips)",
+        trainingTimeLabel: "Training time (min)",
+        goalsLabel: "Goals achieved",
+        ageLabel: "Age",
+        heightLabel: "Height (cm)",
+        objectiveLabel: "Objective",
+        experienceLabel: "Experience level",
+        beginner: "Beginner",
+        intermediate: "Intermediate",
+        advanced: "Advanced",
+        optLose: "Weight loss",
+        optGain: "Muscle gain",
+        optDefine: "Definition",
+        begin: "Beginner",
+        generate: "Generate routine",
+        dietTitle: "Suggested dietary habits",
+        dietIntro: "Based on your goal, these recommendations can help you reach your goals sustainably."
+      }
+    };
+
+    let currentLang = 'es';
+
+    function translateUI(lang){
+      currentLang = lang;
+      const t = translations[lang];
+      // Textos estáticos
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (t[key] !== undefined) el.textContent = t[key];
+      });
+
+      // Placeholders (campos)
+      document.getElementById('age').placeholder = t.ageLabel || 'Edad';
+      document.getElementById('weight').placeholder = t.weightLabel || 'Peso';
+      document.getElementById('height').placeholder = t.heightLabel || 'Altura';
+      document.getElementById('objective').querySelectorAll('option').forEach(o=>{
+        // Opciones ya traducidas
+      });
+      // Otros placeholders
+      document.getElementById('regWeight').placeholder = t.weightLabel;
+      document.getElementById('regTime').placeholder = t.trainingTimeLabel;
+      document.getElementById('regMeasurements').placeholder = t.measuresLabel;
+      // Actualizar introducción de dieta
+      document.getElementById('dietIntro').textContent = t.dietIntro;
+      // Etiquetas de opciones de experiencia
+      document.querySelectorAll('[data-i18n]').forEach(el=>{
+        // ya actualizamos con data-i18n
+      });
+    }
+
+    // Generador de rutina "IA" (simulado)
+    function generateRoutine(){
+      const age = Number(document.getElementById('age').value) || 25;
+      const weight = Number(document.getElementById('weight').value) || 70;
+      const height = Number(document.getElementById('height').value) || 170;
+      const objective = document.getElementById('objective').value;
+      const experience = document.getElementById('experience').value;
+
+      // Ajustes simples según objetivo
+      let intensidad = 1;
+      let cardio = false;
+      if (objective === 'perder_peso') { cardio = true; intensidad = 1.2; }
+      if (objective === 'ganar_musculo') { cardio = false; intensidad = 1.4; }
+      if (objective === 'definicion') { cardio = true; intensdad = 1.15; }
+
+      // Plan de 5 días
+      const days = [
+        { dia: 'Día 1', ejercicios: [
+          {name:'Sentadillas', sets:3, reps:12},
+          {name:'Press de banca', sets:3, reps:10},
+          {name:'Remo con banda', sets:3, reps:12}
+        ]},
+        { dia: 'Día 2', ejercicios: [
+          {name:'Peso muerto rumano', sets:3, reps:12},
+          {name:'Plancha 3x60s', sets:3, reps:1},
+          {name:'Curl de bíceps con mancuernas', sets:3, reps:12}
+        ]},
+        { dia: 'Día 3', ejercicios: [
+          {name:'Sprints o bici suave', sets:1, reps:20}, // cardio
+          {name:'Zancadas', sets:3, reps:12},
+          {name:'Dominadas asistidas', sets:3, reps:6}
+        ]},
+        { dia: 'Día 4', ejercicios: [
+          {name:'Press militar', sets:3, reps:10},
+          {name:'Remo con barra', sets:3, reps:12},
+          {name:'Elevaciones laterales', sets:3, reps:12}
+        ]},
+        { dia: 'Día 5', ejercicios: [
+          {name:'Hip thrust', sets:3, reps:12},
+          {name:'Fondos en paralelas', sets:3, reps:10},
+          {name:'Plancha lateral', sets:3, reps:1}
+        ]}
+      ];
+
+      // Construir salida
+      const out = [];
+      days.forEach(d => {
+        const lines = d.ejercicios.map(e => `- ${e.name}: ${e.sets}x${e.reps}`).join('\n');
+        out.push(`<strong>${d.dia}</strong><br>${lines}`);
+      });
+
+      // Render
+      const routineDiv = document.getElementById('routineOutput');
+      routineDiv.innerHTML = `
+        <h3 style="margin:0 0 6px 0">🏋️ Rutina IA</h3>
+        <p style="margin:6px 0 12px 0; color:#c9f5e2">Edad ${age}, Peso ${weight} kg, Altura ${height} cm, Objetivo: ${objectLabel(objective)}</p>
+        <div style="white-space:pre-wrap;line-height:1.5;">
+          ${out.join('<br><br>')}
+        </div>
+        <p style="margin-top:8px;font-size:.9em;color:#a9f6c9">Nota: esta es una simulación de IA para fines demostrativos. Ajusta según tus necesidades y consulta a un profesional si corresponde.</p>
+      `;
+
+      // Helper
+      function objectLabel(obj){
+        switch(obj){
+          case 'perder_peso': return currentLang==='es'?'Pérdida de peso':'Weight loss';
+          case 'ganar_musculo': return currentLang==='es'?'Ganar músculo':'Muscle gain';
+          case 'definicion': return currentLang==='es'?'Definición':'Definition';
+          default: return obj;
+        }
+      }
+    }
+
+    // Calendario de calentamiento (mes actual)
+    function generateCalendar(){
+      const cal = document.getElementById('calendar');
+      cal.innerHTML = '';
+      const now = new Date();
+      const year = now.getFullYear();
+      const month = now.getMonth(); // 0-11
+      // Primer día del mes
+      const first = new Date(year, month, 1);
+      const startDay = first.getDay(); // 0 (Dom) - 6 (Sáb)
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+      // Espacios iniciales
+      for(let i=0; i<startDay; i++){
+        const span = document.createElement('div');
+        span.className = 'day';
+        span.style.visibility = 'hidden';
+        cal.appendChild(span);
+      }
+
+      // Días del mes
+      for(let d=1; d<=daysInMonth; d++){
+        const dayBtn = document.createElement('div');
+        dayBtn.className = 'day';
+        dayBtn.textContent = d;
+        dayBtn.dataset.day = d;
+        dayBtn.addEventListener('click', () => {
+          // marcar seleccionado
+          document.querySelectorAll('.day').forEach(n => n.classList.remove('active'));
+          dayBtn.classList.add('active');
+          document.getElementById('selectedDayLabel').textContent = `Calentamiento para el día ${d} (Mes ${month+1})`;
+          // sugerir calentamiento básico para ese día
+          const base = [
+            ' movilidad de cuello y hombros (2–3 min)',
+            ' rotaciones de tronco (2 min)',
+            ' movilidad de cadera (2 min)',
+            ' 5–10 min de cardio suave (trote ligero o bici a ritmo cómodo)'
+          ];
+          const list = document.getElementById('warmupList');
+          list.innerHTML = '';
+          base.forEach((t,i) => {
+            const li = document.createElement('li');
+            li.textContent = t.trim();
+            list.appendChild(li);
+          });
+        });
+        cal.appendChild(dayBtn);
+      }
+    }
+
+    // Registro de progreso
+    function addProgress(){
+      const w = document.getElementById('regWeight').value;
+      const m = document.getElementById('regMeasurements').value;
+      const t = document.getElementById('regTime').value;
+      const g = document.getElementById('regGoals').value;
+      const date = new Date().toLocaleDateString();
+
+      const item = document.createElement('li');
+      item.innerHTML = `<strong>${date}:</strong> Peso ${w || '—'} kg; Medidas ${m || '—'}; Tiempo ${t || '—'} min; Objetivos: ${g || '—'}`;
+      document.getElementById('progressList').appendChild(item);
+
+      // Limpiar campos
+      document.getElementById('regWeight').value = '';
+      document.getElementById('regMeasurements').value = '';
+      document.getElementById('regTime').value = '';
+      document.getElementById('regGoals').value = '';
+    }
+
+    // Sugerencias de hábitos según objetivo
+    function renderDietSuggestions(){
+      const objective = document.getElementById('objective').value;
+      const list = document.getElementById('dietList');
+      list.innerHTML = '';
+      const es = currentLang === 'es';
+      const suggestions = {
+        perder_peso: [
+          es ? 'Beber al menos 2–3 litros de agua al día' : 'Drink at least 2–3 liters of water daily',
+          es ? 'Consumir comidas balanceadas cada 3–4 horas' : 'Eat balanced meals every 3–4 hours',
+          es ? 'Incluir proteínas en cada comida' : 'Include protein in every meal',
+          es ? 'Limitar azúcares añadidos y cereales refinados' : 'Limit added sugars and refined grains',
+          es ? 'Priorizar vegetales y frutas' : 'Prioritize vegetables and fruits'
+        ],
+        ganar_musculo: [
+          es ? 'Consumir un ligero superávit calórico con proteína suficiente' : 'Maintain a slight caloric surplus with enough protein',
+          es ? 'Entrenamientos de fuerza 3–4 veces/semana' : 'Strength training 3–4 times/week',
+          es ? 'Proteínas post-entrenamiento en 20–60 min' : 'Protein intake post-workout within 20–60 minutes',
+          es ? 'Incorporar carbohidratos complejos alrededor del entrenamiento' : 'Include complex carbs around workouts',
+          es ? 'Descanso adecuado y sueño de calidad' : 'Adequate rest and quality sleep'
+        ],
+        definicion: [
+          es ? 'Mantener proteína adecuada y entrenamiento de resistencia' : 'Maintain adequate protein and resistance training',
+          es ? 'Haz cardio moderado para definición progresiva' : 'Include moderate cardio for progressive definition',
+          es ? 'Consumo de vegetales y grasas saludables' : 'Consume vegetables and healthy fats'
+        ]
+      };
+
+      const k = objective in suggestions ? objective : 'perder_peso';
+      const items = suggestions[k] || suggestions.perder_peso;
+      items.forEach(s => {
+        const li = document.createElement('li');
+        li.textContent = s;
+        list.appendChild(li);
+      });
+    }
+
+    // Eventos iniciales
+    document.getElementById('btnGenerate').addEventListener('click', generateRoutine);
+    document.getElementById('btnSaveProgress').addEventListener('click', addProgress);
+    document.getElementById('diet').querySelector('#objective').addEventListener('change', renderDietSuggestions);
+    document.getElementById('lang').addEventListener('change', (e)=>{
+      translateUI(e.target.value);
+    });
+
+    // Inicialización
+    translateUI('es');
+    generateCalendar();
+    // Predicciones iniciales
+    renderDietSuggestions();
+  </script>
+</body>
+</html>
